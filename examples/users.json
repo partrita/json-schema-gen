@@ -1,0 +1,31 @@
+[
+  {
+    "id": 1,
+    "name": "Kim Taeyun",
+    "email": "partrita@example.com",
+    "role": "admin",
+    "active": true,
+    "manager_id": null,
+    "tags": ["ba", "data"],
+    "address": {"city": "Seoul", "zip": "07505", "country": "KR"}
+  },
+  {
+    "id": 2,
+    "name": "Ada Lovelace",
+    "email": "ada@example.com",
+    "role": "member",
+    "active": true,
+    "manager_id": 1,
+    "tags": [],
+    "address": {"city": "London", "zip": "SW1A 1AA", "country": "GB"}
+  },
+  {
+    "id": 3,
+    "name": "Grace Hopper",
+    "email": "grace@example.com",
+    "role": "member",
+    "active": false,
+    "tags": ["navy"],
+    "address": {"city": "Arlington", "zip": "22201", "country": "US"}
+  }
+]
