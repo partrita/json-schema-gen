@@ -9,7 +9,7 @@ description = "Infer JSON Schema (Draft 2020-12), Python TypedDict and dataclass
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
-authors = [{ name = "Kim Taeyun" }]
+authors = [{ name = "Taeyoon Kim" }]
 keywords = [
     "json-schema",
     "schema-inference",

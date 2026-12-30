@@ -252,7 +252,7 @@ def test_committed_users_dataclass_is_frozen_and_nested():
     address = ns["UserAddress"](city="Seoul", zip="07505", country="KR")
     user = ns["User"](
         id=1,
-        name="Kim Taeyun",
+        name="Taeyoon Kim",
         email="partrita@example.com",
         role="admin",
         active=True,
