@@ -10,11 +10,15 @@ PY="${PYTHON:-python3}"
 
 if [ -n "${JSON_SCHEMA_GEN_BIN:-}" ]; then
   BIN="$JSON_SCHEMA_GEN_BIN"
+elif [ -x "$ROOT/target/x86_64-unknown-linux-musl/release/json-schema-gen" ]; then
+  BIN="$ROOT/target/x86_64-unknown-linux-musl/release/json-schema-gen"
+elif [ -x "$ROOT/target/release/json-schema-gen" ]; then
+  BIN="$ROOT/target/release/json-schema-gen"
 elif command -v json-schema-gen >/dev/null 2>&1; then
   BIN="json-schema-gen"
 else
-  BIN="python3 -m json_schema_gen"
-  export PYTHONPATH="$ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
+  echo "::error::json-schema-gen binary not found - build it with: cargo build --release" >&2
+  exit 1
 fi
 
 cd "$ROOT"

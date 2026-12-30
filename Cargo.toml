@@ -1,0 +1,40 @@
+[package]
+name = "json-schema-gen"
+version = "0.2.0"
+edition = "2021"
+rust-version = "1.80"
+description = "Infer JSON Schema (Draft 2020-12), Python TypedDict and dataclass stubs from JSON/JSONL samples — merging multiple samples, unions, enums and formats. Pure Rust single static binary."
+readme = "README.md"
+license = "MIT"
+authors = ["Taeyoon Kim <partrita@users.noreply.github.com>"]
+repository = "https://github.com/partrita/json-schema-gen"
+keywords = [
+    "json-schema",
+    "schema-inference",
+    "jsonl",
+    "typeddict",
+    "dataclass",
+    "codegen",
+    "python",
+    "cli",
+]
+categories = ["command-line-utilities", "development-tools"]
+
+[lib]
+name = "json_schema_gen"
+path = "src/lib.rs"
+
+[[bin]]
+name = "json-schema-gen"
+path = "src/main.rs"
+
+[dependencies]
+# Intentionally empty: the tool is a single dependency-free, pure Rust binary
+# (no C compiler, no proc-macro crates) that links statically with musl.
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

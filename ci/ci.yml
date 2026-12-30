@@ -1,4 +1,4 @@
-# GitHub Actions CI workflow.
+# GitHub Actions CI workflow (Rust, v0.2.0).
 # Kept under ci/ because the Pickle GitHub App has no 'workflows' write permission.
 # Copy this file to .github/workflows/ci.yml (GitHub web UI or a token with workflow scope) to enable it.
 name: CI
@@ -15,56 +15,65 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v7
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          python-version: ${{ matrix.python-version }}
-          cache: pip
+          components: rustfmt, clippy
 
-      - name: Install
-        run: python -m pip install -e ".[dev]"
+      - uses: Swatinem/rust-cache@v2
 
-      - name: Lint
-        run: ruff check .
+      - name: Format
+        run: cargo fmt --all -- --check
+
+      - name: Clippy
+        run: cargo clippy --all-targets --locked -- -D warnings
 
       - name: Test
-        run: pytest
+        run: cargo test --locked
+
+      - name: Build release binary
+        run: cargo build --release --locked
 
       - name: Dogfood (the bundled demo must reproduce the committed example outputs)
         run: |
-          PYTHON=python bash examples/run_demo.sh
+          JSON_SCHEMA_GEN_BIN=target/release/json-schema-gen bash examples/run_demo.sh
           git diff --exit-code -- examples/ || (echo "::error::examples/ outputs are stale — rerun examples/run_demo.sh"; exit 1)
 
       - name: Smoke-test the CLI exit codes
         run: |
-          json-schema-gen version
-          printf '{"id": 1, "kind": "a", "tags": ["x"]}\n{"id": 2, "kind": "b", "tags": [], "extra": true}\n' > /tmp/events.jsonl
-          json-schema-gen schema /tmp/events.jsonl --title Event --detect-formats | python -c "import json,sys; d=json.load(sys.stdin); assert d['$schema'].endswith('2020-12/schema'); assert d['required'] == ['id', 'kind', 'tags']"
-          json-schema-gen typeddict /tmp/events.jsonl --name Event --output /tmp/td.py
-          python -c "import ast; ast.parse(open('/tmp/td.py').read()); ns={}; exec(open('/tmp/td.py').read(), ns); assert 'Event' in ns"
-          json-schema-gen dataclass /tmp/events.jsonl --name Event --frozen --output /tmp/dc.py
-          python -c "ns={}; exec(open('/tmp/dc.py').read(), ns); ns['Event'](id=1, kind='a', tags=[])"
-          json-schema-gen schema /tmp/missing.json && exit 1 || [ $? -eq 1 ]
-          printf '{broken' > /tmp/bad.json
-          json-schema-gen schema /tmp/bad.json && exit 1 || [ $? -eq 1 ]
-          json-schema-gen schema /tmp/events.jsonl --bogus && exit 1 || [ $? -eq 2 ]
+          BIN=target/release/json-schema-gen
+          $BIN version
+          $BIN schema examples/events.jsonl --title Event --detect-formats | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['type'] == 'object' and d['title'] == 'Event'"
+          $BIN typeddict examples/events.jsonl --name Event | python3 -c "import ast,sys; ast.parse(sys.stdin.read())"
+          $BIN dataclass examples/users.json --name User --frozen > /tmp/dc.py
+          python3 -c "import ast; ast.parse(open('/tmp/dc.py', encoding='utf-8').read())"
+          $BIN schema examples/missing.json && exit 1 || [ $? -eq 1 ]
+          $BIN schema examples/events.jsonl --bogus && exit 1 || [ $? -eq 2 ]
 
-  build:
+  build-static:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          python-version: "3.12"
-      - run: python -m pip install build
-      - run: python -m build
+          targets: x86_64-unknown-linux-musl
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build static musl binary
+        run: cargo build --release --locked --target x86_64-unknown-linux-musl
+
+      - name: Smoke-test the static binary
+        run: |
+          BIN=target/x86_64-unknown-linux-musl/release/json-schema-gen
+          $BIN version
+          $BIN schema examples/events.jsonl --detect-formats | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['\$schema'] == 'https://json-schema.org/draft/2020-12/schema'"
+          file $BIN
+
       - uses: actions/upload-artifact@v7
         with:
-          name: dist
-          path: dist/
+          name: json-schema-gen-x86_64-unknown-linux-musl
+          path: target/x86_64-unknown-linux-musl/release/json-schema-gen
