@@ -54,14 +54,14 @@ All notable changes to this project are documented here. The format follows [Kee
 - **Benchmarks (Python v0.1.0 → Rust v0.2.0, warm median of 3 runs, byte-identical output):** synthetic
   deterministic corpus (seed 20261230): `events.jsonl` 120,000 event objects (60 MB), `users.json` 60,000
   user objects in one array (10.7 MB), `logs.ndjson` 30,000 records (3 MB).
-  - `schema events.jsonl --title Event --detect-formats`: **2.525 s → 0.865 s (2.9×)**
-  - `schema events.jsonl --strict-required`: **2.420 s → 0.967 s (2.5×)**
-  - `schema users.json --detect-formats`: **0.389 s → 0.189 s (2.1×)**
-  - `typeddict events.jsonl --name Event`: **2.328 s → 0.952 s (2.4×)**
-  - `dataclass events.jsonl --name Event --frozen`: **2.365 s → 1.008 s (2.3×)**
-  - `schema events.jsonl users.json logs.ndjson --detect-formats`: **3.249 s → 1.087 s (3.0×)**
-  - `typeddict users.json --name User`: **0.394 s → 0.195 s (2.0×)**
-  - `schema logs.ndjson --detect-formats`: **0.132 s → 0.045 s (2.9×)**
+  - `schema events.jsonl --title Event --detect-formats`: **2.580 s → 0.885 s (2.9×)**
+  - `schema events.jsonl --strict-required`: **2.408 s → 1.015 s (2.4×)**
+  - `schema users.json --detect-formats`: **0.401 s → 0.194 s (2.1×)**
+  - `typeddict events.jsonl --name Event`: **2.487 s → 1.013 s (2.5×)**
+  - `dataclass events.jsonl --name Event --frozen`: **2.436 s → 0.982 s (2.5×)**
+  - `schema events.jsonl users.json logs.ndjson --detect-formats`: **3.334 s → 1.071 s (3.1×)**
+  - `typeddict users.json --name User`: **0.375 s → 0.193 s (1.9×)**
+  - `schema logs.ndjson --detect-formats`: **0.132 s → 0.043 s (3.1×)**
 - 74 Rust tests (43 unit: JSON parser/serializer + CPython error positions, loader rules, type inference,
   enums, formats, schema rendering, Python stub generation, `repr`/identifier helpers; 25 CLI end-to-end;
   6 bundled demo/examples) replacing the v0.1.0 pytest suite (96 tests).

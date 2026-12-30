@@ -526,14 +526,14 @@ array (10.7 MB); `logs.ndjson` — 30,000 small numeric/string records (3 MB). S
 
 | Workload | Python v0.1.0 | Rust v0.2.0 | Speed-up |
 |---|---:|---:|---:|
-| `schema events.jsonl --title Event --detect-formats` (120k events, 60 MB) | 2.525 s | 0.865 s | **2.9×** |
-| `schema events.jsonl --strict-required` | 2.420 s | 0.967 s | **2.5×** |
-| `schema users.json --detect-formats` (60k objects, 10.7 MB) | 0.389 s | 0.189 s | **2.1×** |
-| `typeddict events.jsonl --name Event` | 2.328 s | 0.952 s | **2.4×** |
-| `dataclass events.jsonl --name Event --frozen` | 2.365 s | 1.008 s | **2.3×** |
-| `schema events.jsonl users.json logs.ndjson --detect-formats` (merged) | 3.249 s | 1.087 s | **3.0×** |
-| `typeddict users.json --name User` | 0.394 s | 0.195 s | **2.0×** |
-| `schema logs.ndjson --detect-formats` (30k records, 3 MB) | 0.132 s | 0.045 s | **2.9×** |
+| `schema events.jsonl --title Event --detect-formats` (120k events, 60 MB) | 2.580 s | 0.885 s | **2.9×** |
+| `schema events.jsonl --strict-required` | 2.408 s | 1.015 s | **2.4×** |
+| `schema users.json --detect-formats` (60k objects, 10.7 MB) | 0.401 s | 0.194 s | **2.1×** |
+| `typeddict events.jsonl --name Event` | 2.487 s | 1.013 s | **2.5×** |
+| `dataclass events.jsonl --name Event --frozen` | 2.436 s | 0.982 s | **2.5×** |
+| `schema events.jsonl users.json logs.ndjson --detect-formats` (merged) | 3.334 s | 1.071 s | **3.1×** |
+| `typeddict users.json --name User` | 0.375 s | 0.193 s | **1.9×** |
+| `schema logs.ndjson --detect-formats` (30k records, 3 MB) | 0.132 s | 0.043 s | **3.1×** |
 
 ## Development
 
